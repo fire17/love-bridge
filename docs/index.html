@@ -22,6 +22,7 @@
         <a href="#routes">Try a route</a>
         <a href="#start">Quickstart</a>
         <a href="https://github.com/fire17/love-bridge/blob/main/PROTOCOL.md">Docs</a>
+        <a href="#phone">Phone</a>
         <a class="github" href="https://github.com/fire17/love-bridge"
           >GitHub <span aria-hidden="true">↗</span></a
         >
@@ -108,12 +109,19 @@
         </div>
       </section>
       <section id="start" class="wrap ruled" aria-labelledby="steps">
+        <span class="anchor" id="phone" aria-hidden="true"></span>
+        <span class="anchor" id="vitals" aria-hidden="true"></span>
         <div class="heading">
           <h2 id="steps">Run it locally.</h2>
-          <p>
+          <p id="setup-info" aria-live="polite">
             Use Node 24.10+ and Bun on macOS or Linux. The demo creates two temporary clients and checks
             the receipt.
           </p>
+        </div>
+        <div class="recipes" role="group" aria-label="Quickstart">
+          <a href="#start" aria-current="location">Local demo</a>
+          <a href="#phone">Phone test</a>
+          <a href="#vitals">Performance</a>
         </div>
         <div class="code">
           <div class="bar">
@@ -126,6 +134,44 @@ bun install --frozen-lockfile --ignore-scripts
 node setup.mjs
 node bin/love-bridge.mjs demo</code></pre>
         </div>
+        <div class="instructions" id="help-start">
+          <b>Look for <code>acked</code>.</b>
+          <p>
+            The receiving client confirmed delivery. Start the router with
+            <code>love-bridge start</code> when you’re ready to connect an app.
+          </p>
+        </div>
+        <div class="instructions" id="help-phone" hidden>
+          <b>On your phone</b>
+          <div>
+            <p>
+              Use cellular data and scan the QR on your computer. Tap <strong>Connect</strong>, send
+              <code>PING</code> and keep the tab open. <code>PONG · Love Bridge · ACK</code> confirms the
+              round trip.
+            </p>
+            <p>
+              Can’t scan? Paste the temporary computer key into the
+              <a href="https://p2p.akeyo.io/app/">P2P app ↗</a>. Both devices need access to a shared
+              relay.
+            </p>
+            <a href="https://github.com/fire17/love-bridge/blob/main/PHONE.md"
+              >Review a real message ↗</a
+            >
+          </div>
+        </div>
+        <div class="instructions" id="help-vitals" hidden>
+          <b>Read the results</b>
+          <p>
+            The benchmark measures 10,000 example sessions on a private socket. For live CPU and memory,
+            run <code>love-bridge vitals --watch</code> while your router is running. Press Ctrl+C to
+            stop watching.
+          </p>
+        </div>
+        <noscript
+          ><a href="https://github.com/fire17/love-bridge/blob/main/PHONE.md"
+            >Phone setup and testing ↗</a
+          ></noscript
+        >
         <div class="manual">
           <article>
             <h3>Find a session</h3>
@@ -138,10 +184,10 @@ node bin/love-bridge.mjs demo</code></pre>
           <article>
             <h3>Follow a map</h3>
             <p>
-              Send Agent Wayz Guide events to selected subscribers. A waiting listener responds
-              immediately. Idle models stay idle.
+              Send <a href="https://github.com/fire17/love-bridge/blob/main/WAYZ.md">Wayz Guides</a> to
+              selected listeners. Starting a Codex turn requires a separate decision from the owner.
             </p>
-            <a href="https://github.com/fire17/love-bridge/blob/main/WAYZ.md">Guide adapter ↗</a>
+            <a href="https://github.com/fire17/love-bridge/blob/main/WAKE.md">When Codex can wake ↗</a>
           </article>
           <article>
             <h3>Invite a browser</h3>

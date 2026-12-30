@@ -362,6 +362,61 @@ output {
   color: #dce6fa;
   font-size: 16px;
 }
+#start {
+  position: relative;
+}
+.anchor {
+  position: absolute;
+  top: 0;
+  scroll-margin-top: 15px;
+}
+.recipes {
+  display: flex;
+  gap: clamp(16px, 4vw, 44px);
+  align-items: center;
+  margin-bottom: 20px;
+  font-size: 16px;
+  font-weight: 550;
+}
+.recipes a {
+  padding: 10px 0;
+  border-bottom: 3px solid transparent;
+}
+.recipes a[aria-current] {
+  border-color: var(--orange);
+}
+.recipes a:hover {
+  text-decoration: none;
+  color: var(--blue);
+  border-color: currentColor;
+}
+.instructions:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1fr 2.15fr;
+  gap: 6%;
+  margin: 28px 0 0;
+  padding: 0 0 34px;
+  border-bottom: 1px solid var(--line);
+}
+.instructions p {
+  color: #41433e;
+  max-width: 44em;
+}
+.instructions p + p {
+  margin-top: 12px;
+}
+.instructions a {
+  color: #214786;
+  font-weight: 550;
+}
+.instructions div > a {
+  display: inline-block;
+  margin-top: 12px;
+}
+.instructions code {
+  font: 0.9em var(--mono);
+  color: var(--blue);
+}
 .code {
   background: #20241f;
   color: var(--paper);
@@ -534,11 +589,21 @@ footer .brand {
     font-size: 14px;
     gap: 16px;
   }
-  nav a:nth-child(-n + 2) {
+  nav a:nth-child(-n + 3) {
     display: none;
   }
   .github {
     padding: 6px 11px;
+  }
+  .recipes {
+    font-size: clamp(13px, 3.8vw, 15px);
+    justify-content: space-between;
+    gap: 5px;
+  }
+  .instructions:not([hidden]) {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    font-size: 16px;
   }
   .label {
     font-size: 11px;
@@ -642,8 +707,21 @@ footer .brand {
     gap: 12px;
     flex-wrap: wrap;
   }
-  nav a:nth-child(3) {
+  nav {
+    gap: 10px;
+  }
+  .github span {
     display: none;
+  }
+  .github {
+    padding-inline: 7px;
+  }
+  .brand {
+    font-size: 19px;
+    gap: 5px;
+  }
+  .brand img {
+    width: 28px;
   }
   .toggle {
     align-items: start;

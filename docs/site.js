@@ -68,12 +68,47 @@ el('run').addEventListener('click', () => {
     timer = setTimeout(() => el('signal').setAttribute('visibility', 'hidden'), 950);
   }
 });
+const recipes = {
+  start: [el('steps').textContent, el('setup-info').textContent, el('commands').textContent],
+  phone: [
+    'Try your phone.',
+    'After setup, run this in the love-bridge folder on your computer. The QR opens a ten-minute test inbox with no access to your agents.',
+    '(cd phone && bun install --frozen-lockfile --ignore-scripts) &&\nnode bin/love-bridge.mjs phone --probe',
+  ],
+  vitals: [
+    'Time a delivery.',
+    'After setup, run this in the love-bridge folder. Compare lookup time with delivery time and the full wait for acknowledgment.',
+    'node bin/love-bridge.mjs bench',
+  ],
+};
+let copyTimer;
+function showRecipe() {
+  const name = location.hash.slice(1);
+  if (!Object.hasOwn(recipes, name)) return;
+  const [title, info, commands] = recipes[name];
+  el('steps').textContent = title;
+  el('setup-info').textContent = info;
+  el('commands').textContent = commands;
+  clearTimeout(copyTimer);
+  el('copy').textContent = 'Copy commands';
+  for (const link of document.querySelectorAll('.recipes a')) {
+    const selected = link.hash === location.hash;
+    if (selected) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+    el('help-' + link.hash.slice(1)).hidden = !selected;
+  }
+}
+for (const event of ['hashchange', 'pageshow']) window.addEventListener(event, showRecipe);
+showRecipe();
 el('copy').addEventListener('click', async () => {
   const code = el('commands');
+  const commands = code.textContent;
   try {
-    await navigator.clipboard.writeText(code.textContent);
+    await navigator.clipboard.writeText(commands);
+    if (code.textContent !== commands) return;
     el('copy').textContent = 'Copied ✓';
   } catch {
+    if (code.textContent !== commands) return;
     const range = document.createRange();
     range.selectNodeContents(code);
     const selection = window.getSelection();
@@ -81,7 +116,8 @@ el('copy').addEventListener('click', async () => {
     selection.addRange(range);
     el('copy').textContent = 'Selected · copy manually';
   }
-  setTimeout(() => (el('copy').textContent = 'Copy commands'), 2800);
+  clearTimeout(copyTimer);
+  copyTimer = setTimeout(() => (el('copy').textContent = 'Copy commands'), 2800);
 });
 (async () => {
   try {
