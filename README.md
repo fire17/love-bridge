@@ -24,6 +24,8 @@ The demo uses two throwaway clients in a private directory. Setup links the CLI 
 
 Use the Love toolchain (lovec 0.0.26 with the standard library and wasm-ld). Set LOVE_BIN to the absolute compiler driver path if needed. Run `scripts/build-love.sh` to stage the isolated workspace, run the Love tests and lint, then compare the generated Wasm byte for byte. After changing the Love source use `scripts/build-love.sh --write` and rerun the tests.
 
+The companion [Love Flow design](love/bridge.love) is executable. It describes the routing, Guide, browser and reconnect cases for a single event. Every test run checks its 13 examples against the compiled router. Set `LOVE_FLOW_RUNTIME` to the Love Flow Runtime directory containing `preview.mjs` and `flow.wasm` and run `node --test test/love.test.mjs` to also compile the design and compare both implementations.
+
 ## Connect a listener
 
 Start `love-bridge start` once. In a separate terminal run the following for a test subscriber.

@@ -1,0 +1,61 @@
+system LoveBridge
+request route Select the adapter for an authorized unscoped event.
+request guide Keep a Guide event on the subscribed map.
+request pair Accept one reviewed browser event only while the recipient is online.
+request reconnect Never replay a browser grant into a replacement connection.
+purpose select Reject absent and historical sessions.
+purpose pin Require the correct map membership.
+purpose approve Require local approval and a live subscriber.
+purpose retain Retry ordinary messages but cancel disconnected browser sends.
+
+# Route IDs in router.blood. The input is the discovered session capability.
+input route = 2
+# Membership 1 matches the selected map. 2 is an unrelated subscription.
+input guide = 1
+# Local approval has passed. A live connection is still mandatory.
+input pair = 1
+# An interrupted delivery is bound to a particular connection when this is 1.
+input reconnect = 0
+
+process Directory
+  service select on route
+    emit result = 13
+    when value > 0
+    emit result = 14
+    when value > 1
+    when value < 6
+    emit candidate = value
+
+process AgentWayz
+  service pin on guide
+    emit result = 15
+    when value == 1
+    emit candidate = 2
+
+process Browser
+  service approve on pair
+    emit result = 16
+    when value == 1
+    emit candidate = 2
+
+process Router
+  service deliver on candidate
+    emit result = value
+  service retain on reconnect
+    emit result = 3
+    when value == 0
+    emit result = 0
+
+test route 0 -> result 13
+test route 1 -> result 14
+test route 2 -> result 2
+test route 3 -> result 3
+test route 4 -> result 4
+test route 5 -> result 5
+test route 6 -> result 14
+test guide 1 -> result 2
+test guide 2 -> result 15
+test pair 0 -> result 16
+test pair 1 -> result 2
+test reconnect 1 -> result 3
+test reconnect 0 -> result 0

@@ -26,7 +26,8 @@ class Peer:
         self.socket.connect(str(path))
         self.reader = self.socket.makefile("rb")
         try:
-            self.call("hello", v=1, id=identity, token=token or os.environ.get("LOVE_BRIDGE_TOKEN") or os.environ.get("LOVE_BUS_TOKEN"))
+            hello = self.call("hello", v=1, id=identity, token=token or os.environ.get("LOVE_BRIDGE_TOKEN") or os.environ.get("LOVE_BUS_TOKEN"))
+            self.scoped = hello.get("scoped") is True
         except Exception:
             self.close()
             raise
@@ -38,6 +39,9 @@ class Peer:
         return json.loads(raw)
 
     def call(self, op, **fields):
+        if ("map" in fields or (op == "send" and fields.get("live")) or
+                "maps" in (fields.get("profile") or {})) and not self.scoped:
+            raise RuntimeError("BRIDGE_UPGRADE_REQUIRED")
         self.n += 1
         frame = json.dumps(dict(fields, op=op, n=self.n), ensure_ascii=False).encode() + b"\n"
         self.socket.sendall(frame)
@@ -55,9 +59,15 @@ class Peer:
     def find(self, words="", **filters):
         return self.call("find", q=words, **filters)
 
-    def send(self, target, text, key=None):
+    def send(self, target, text, key=None, *, map_id=None, live=False):
         # Pin the route so a disappearing subscription cannot cause a native send.
-        return self.call("send", id=key or str(uuid4()), to=target["id"], route=target["route"], text=text)
+        options = {}
+        if map_id is not None:
+            options["map"] = map_id
+        if live:
+            options["live"] = True
+        return self.call("send", id=key or str(uuid4()), to=target["id"],
+                         route=target["route"], text=text, **options)
 
     def receive(self):
         if self.events:
