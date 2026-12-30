@@ -1,0 +1,26 @@
+{
+  "name": "love-bridge",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Peer messaging and agent discovery with a Love routing core",
+  "bin": {
+    "love-bridge": "./bin/love-bridge.mjs"
+  },
+  "exports": {
+    ".": "./src/client.mjs",
+    "./server": "./src/server.mjs",
+    "./wayz": "./src/wayz.mjs"
+  },
+  "engines": {
+    "node": ">=24.10"
+  },
+  "scripts": {
+    "test": "node --test",
+    "bench": "node examples/bench.mjs",
+    "demo": "node examples/demo.mjs"
+  },
+  "dependencies": {
+    "ws": "8.23.4"
+  }
+}

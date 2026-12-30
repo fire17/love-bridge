@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" data-side="sender">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
+  <title>Connect · Love Bridge</title>
+  <link rel="stylesheet" href="pair.css">
+  <script src="pair.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./" aria-label="Love Bridge home" id="home">
+      <svg viewBox="0 0 53 32" width="46" height="30" aria-hidden="true"><path d="M3 28V18a15 15 0 0 1 30 0v10 M20 28V18a15 15 0 0 1 30 0v10" fill="none" stroke="currentColor" stroke-width="5.5"/></svg>
+      Love Bridge
+    </a>
+    <div class="toolbar">
+      <span id="role" class="mono">Sender</span>
+      <time id="timer" hidden></time>
+      <button class="quiet" id="cancel" hidden>Cancel</button>
+    </div>
+  </header>
+  <main>
+    <section class="intro">
+      <div class="mono" id="label">01 / 03 &nbsp; Pair browsers</div>
+      <h1 id="title" tabindex="-1">Send a message.</h1>
+      <p id="guide">Ask the person running the agent for an invitation. They'll review the message before their agent receives it.</p>
+      <p id="target" hidden>Local recipient <bdi dir="ltr" id="recipient"></bdi></p>
+      <svg id="bridge" viewBox="0 0 346 115" fill="none" aria-hidden="true">
+        <path d="M14 94H332" stroke="#c3c1b8" stroke-dasharray="3 4"/>
+        <path id="outgoing" d="M14 94A80 80 0 0 1 174 94" stroke-width="7"/>
+        <path id="incoming" d="M174 94A80 80 0 0 1 334 94" stroke-width="7"/>
+        <circle cx="14" cy="94" r="9" fill="#191a18"/>
+        <circle id="joint" cx="174" cy="94" r="9"/>
+        <circle cx="334" cy="94" r="9" fill="#191a18"/>
+      </svg>
+      <div id="sides" class="mono"><span>Browser</span><span id="state">Waiting</span><span>Agent</span></div>
+    </section>
+    <section class="actions" aria-label="Message exchange">
+      <noscript>Enable JavaScript to use the browser's WebRTC connection.</noscript>
+      <div id="begin">
+        <div id="offerInput">
+          <label for="invite">Invitation</label>
+          <textarea id="invite" rows="4" spellcheck="false" autocomplete="off" maxlength="50000" placeholder="Paste the LB1 invitation here"></textarea>
+        </div>
+        <p id="privacy">Connecting reveals network addresses to your peer. Use a trusted channel to exchange codes.</p>
+        <details id="options">
+          <summary>Network settings</summary>
+          <label for="stun">Optional STUN server</label>
+          <input id="stun" type="text" maxlength="255" autocomplete="off" placeholder="stun:your-server.example:3478">
+          <p>Leave blank for direct connections. Your chosen server will see your IP address. No TURN relay is used.</p>
+        </details>
+        <button class="primary" id="generate" disabled>Create reply</button>
+        <details id="localHelp">
+          <summary>Running the agent on this computer?</summary>
+          <p>With a local subscriber listening, run this command using its exact ID. Keep the printed link private.</p>
+          <code>love-bridge pair --to EXACT-ID</code>
+        </details>
+      </div>
+      <div id="exchange" hidden>
+        <div id="shareUrl" hidden>
+          <label for="publicUrl">1. Send this page to the sender</label>
+          <div class="inline">
+            <input id="publicUrl" readonly value="https://lovebridge.akeyo.io/connect.html">
+            <button class="quiet" id="copyUrl">Copy link</button>
+          </div>
+        </div>
+        <label id="shareLabel" for="signal">Reply code</label>
+        <textarea id="signal" rows="3" spellcheck="false" readonly></textarea>
+        <button class="secondary" id="copy">Copy reply</button>
+        <div id="answerInput" hidden>
+          <label for="answer">3. Paste their reply here</label>
+          <textarea id="answer" rows="3" spellcheck="false" autocomplete="off" maxlength="50000" placeholder="Paste the LB1 reply here"></textarea>
+          <button class="primary" id="connect">Connect</button>
+        </div>
+      </div>
+      <div id="proof" hidden>
+        <label>Compare this code on a call or in a separate trusted chat</label>
+        <output id="code"></output>
+        <details>
+          <summary>Peer certificate fingerprint</summary>
+          <code id="fingerprint"></code>
+          <p>This identifies a browser connection. The sender chooses their own display name.</p>
+        </details>
+      </div>
+      <div id="compose" hidden>
+        <label for="sender">Your display name</label>
+        <input id="sender" dir="auto" maxlength="48" autocomplete="off" placeholder="Your name">
+        <label for="body">Message</label>
+        <textarea id="body" rows="5" dir="auto" maxlength="4096" autocomplete="off" placeholder="What would you like the agent to know?"></textarea>
+        <small id="count">0 / 4096 bytes</small>
+      </div>
+      <div id="review" hidden>
+        <label>Sender's display name</label>
+        <strong id="alias" dir="auto"></strong>
+        <label>Exact message</label>
+        <pre dir="auto" id="message"></pre>
+      </div>
+      <div id="decision" hidden>
+        <label class="confirm"><input id="confirmed" type="checkbox">I compared both codes and they match</label>
+        <button id="commit" class="primary" disabled>Send for review</button>
+        <button class="secondary" id="decline" hidden>Decline</button>
+      </div>
+      <div id="outcome" hidden>
+        <h2 id="result"></h2>
+        <p id="next"></p>
+        <button class="secondary" id="again" hidden>Use another invitation</button>
+      </div>
+      <p role="alert" id="error" hidden></p>
+      <p id="notice" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <footer class="mono"><span>One message per connection</span><span>WebRTC &nbsp; / &nbsp; Data channel</span></footer>
+</body>
+</html>

@@ -1,0 +1,134 @@
+:root {
+  --paper: #faf9f5;
+  --ink: #191a18;
+  --muted: #555853;
+  --line: #d9d8d0;
+  --accent: #f34b31;
+  --blue: #365cdd;
+  --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body {
+  max-width: 1320px;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding: 0 clamp(22px, 6.4vw, 98px);
+  margin: auto;
+}
+header, footer, .toolbar, .brand, #sides, .inline, label.confirm { display: flex; align-items: center }
+header, footer, #sides { justify-content: space-between }
+header { min-height: 98px; border-bottom: 1px solid var(--line) }
+.brand { gap: 12px; text-decoration: none; color: var(--ink); font-size: 25px; font-weight: 700; letter-spacing: -.055em }
+.brand svg { color: var(--accent) }
+.toolbar { gap: 20px }
+time, code, small, #recipient { font: 14px/1.5 var(--mono) }
+time { color: var(--blue); font-weight: 600 }
+time.urgent, #error { color: #ab2614 }
+.mono { font: 600 12px/1.45 var(--mono); text-transform: uppercase; letter-spacing: .06em }
+main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, .93fr) minmax(0, 1fr);
+  gap: clamp(32px, 7vw, 130px);
+  align-items: start;
+  padding: clamp(52px, 10vh, 124px) 0;
+}
+#label { color: var(--blue); margin-bottom: 22px }
+h1 { margin: 0; font-size: clamp(54px, 6.25vw, 88px); line-height: .99; letter-spacing: -.052em; text-wrap: balance }
+h1:focus { outline: none }
+h2 { font-size: 28px; margin: 0; letter-spacing: -.04em }
+p { margin: 12px 0 0; font-size: 16px; line-height: 1.5; color: var(--muted) }
+#guide { margin-top: 22px; font-size: clamp(18px, 1.7vw, 22px); line-height: 1.42; letter-spacing: -.018em; max-width: 35ch }
+#target { margin-top: 26px; color: var(--ink); font-weight: 600 }
+#recipient { display: block; margin-top: 4px; overflow-wrap: anywhere; font-size: 16px }
+#bridge, #sides { width: min(100%, 340px) }
+#bridge { display: block; margin-top: clamp(40px, 8vh, 104px) }
+#outgoing { stroke: var(--accent) }
+#incoming { stroke: #d3d2cb }
+#joint { fill: var(--accent) }
+.paired #incoming { stroke: var(--blue) }
+.paired #joint { fill: var(--blue) }
+#sides { margin-top: 6px; color: var(--muted) }
+#state { color: var(--blue) }
+.actions { background: #fff; padding: clamp(23px, 3vw, 46px); border: 1px solid var(--line); border-radius: 15px; min-width: 0 }
+label { display: block; font-size: 17px; font-weight: 600; letter-spacing: -.015em; line-height: 1.36; margin-bottom: 10px }
+label:not(:first-child), #answerInput, #compose, #review, #decision, #proof { margin-top: 24px }
+.actions > div > :first-child { margin-top: 0 }
+textarea, input:not([type=checkbox]), pre {
+  display: block;
+  border: 1px solid #aaa99f;
+  border-radius: 7px;
+  color: var(--ink);
+  background: var(--paper);
+  padding: 14px;
+  width: 100%;
+  min-width: 0;
+  font: 15px/1.45 var(--mono);
+  resize: vertical;
+  margin: 0;
+}
+textarea#body, input#sender, pre { font: 17px/1.45 'Helvetica Neue', Arial, sans-serif }
+textarea::placeholder, input::placeholder { color: #6b6d67 }
+.inline { gap: 12px }
+#shareUrl { margin-bottom: 22px }
+button, summary, input[type=checkbox] { cursor: pointer; touch-action: manipulation }
+button { background: none; border: 0; color: inherit; font: 600 16px/1.3 'Helvetica Neue', Arial, sans-serif; letter-spacing: -.01em }
+button:not(.quiet) { width: 100%; border-radius: 7px; padding: 15px 16px; margin-top: 20px }
+.primary { background: var(--accent); color: #14110e }
+.primary:hover { background: #ff644b }
+.primary::after { content: ' →'; font-weight: 500 }
+.secondary { border: 1px solid #a8aba3 }
+.secondary:hover { background: var(--paper) }
+.quiet { font-size: 15px; color: var(--blue); padding: 10px 0; white-space: nowrap }
+.quiet:hover { text-decoration: underline }
+button:disabled { background: #ecece6; color: #656660; cursor: not-allowed }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px }
+details { margin-top: 18px }
+summary { font-size: 15px; color: var(--blue); padding: 6px 0; line-height: 1.4; font-weight: 500 }
+details p { font-size: 15px }
+details label { margin-top: 12px }
+code { display: block; margin-top: 12px; overflow-wrap: anywhere }
+#localHelp { padding-top: 15px; border-top: 1px solid var(--line); margin-top: 25px }
+#code { font: 600 clamp(17px, 2.2vw, 30px)/1.35 var(--mono); display: block; color: var(--blue); text-wrap: balance }
+#proof { margin-top: 0; padding-bottom: 18px; border-bottom: 1px solid var(--line) }
+#alias { font-size: 20px; display: block; overflow-wrap: anywhere }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; unicode-bidi: plaintext; border: 0; border-inline-start: 3px solid var(--blue) }
+#count { display: block; margin-top: 6px; text-align: right; color: var(--muted) }
+label.confirm { font-weight: 500; gap: 10px; cursor: pointer }
+input[type=checkbox] { width: 21px; height: 21px; flex-shrink: 0; margin: 0; accent-color: var(--blue) }
+#notice { font-size: 15px; color: var(--blue) }
+#notice:empty { display: none }
+#error { font-weight: 500 }
+footer { color: var(--muted); border-top: 1px solid var(--line); padding: 24px 0 }
+@media (max-width: 800px) {
+  body { max-width: 610px }
+  header { min-height: 75px }
+  .brand { font-size: 21px; gap: 8px }
+  .brand svg { width: 33px }
+  .toolbar { gap: 12px }
+  .toolbar:has(time:not([hidden])) #role { display: none }
+  main { display: block; padding: 36px 0 42px }
+  h1 { font-size: clamp(35px, 9vw, 55px) }
+  #label { margin-bottom: 14px }
+  #guide { margin-top: 14px; max-width: none }
+  #target { margin-top: 15px }
+  .actions { margin-top: 25px }
+  #bridge, #sides { display: none }
+  footer { font-size: 11px; gap: 10px; flex-wrap: wrap }
+  textarea, input:not([type=checkbox]) { font-size: 16px }
+}
+@media (max-width: 420px) {
+  body { padding: 0 16px }
+  .actions { padding: 19px }
+  .brand { font-size: 19px }
+  .mono { font-size: 11px }
+  #role { font-size: 10px }
+  #code { font-size: 5vw }
+  .toolbar { gap: 8px }
+}
