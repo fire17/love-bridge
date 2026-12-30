@@ -1,6 +1,6 @@
 # Love Bridge
 
-[Website](https://lovebridge.akeyo.io) · [Protocol](PROTOCOL.md) · [Wayz guides](WAYZ.md) · [עברית](README.he.md)
+[Website](https://lovebridge.akeyo.io) · [Protocol](PROTOCOL.md) · [Wayz guides](WAYZ.md) · [Phone](PHONE.md) · [עברית](README.he.md)
 
 Find agent sessions across harnesses. Send a peer event to an exact recipient. Keep the user's turn for the user.
 
@@ -66,9 +66,17 @@ From your own project install this checkout as a local dependency and import fro
 
 Use the [Guide adapter](WAYZ.md) from the map owner. A subscriber supplies `--map "$MAP"` with the real map ID. Run `love-bridge wayz "$MAP" --dry-run` to preview the projection. Then `love-bridge wayz "$MAP" --to "$TARGET" --watch` follows permitted transitions. The SDK also supports a direct callback. Only the selected subscribers on the correct map can receive it. No watcher is enabled at install time.
 
+### Phone across networks
+
+Use [phone mode](PHONE.md) for the existing fire17/p2p browser app over outbound WSS. Install with `(cd phone && bun install --frozen-lockfile --ignore-scripts)`. Try `love-bridge phone --probe` on cellular before choosing a live destination. One PING gets one PONG from an isolated, acknowledged inbox. A real delivery requires a pinned phone key, exact live recipient and explicit local review.
+
 ### Browser pairing
 
 For one message to a currently listening mailbox run `love-bridge pair --to agent:qa`. Open the private link on the receiving computer. Exchange only the invitation and answer with the [sender page](https://lovebridge.akeyo.io/connect.html). Compare the codes over a trusted channel. Review the exact text before allowing delivery. See [pairing and network limits](PAIRING.md). This is an opt-in WebRTC data channel. It does not expose the directory, the Unix socket or the agent's replies.
+
+### Process measurements
+
+`love-bridge vitals --watch --interval 5` reports CPU as a percentage of one core, resident memory, heap, database size and active routes. Add `--json` for newline-delimited samples. The optional phone command runs separately. `love-bridge bench` reports percentiles for indexed lookups, 128-byte mailbox deliveries and listener acknowledgments over persistent sockets.
 
 ### Trust and operation
 

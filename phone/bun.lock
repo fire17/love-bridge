@@ -1,0 +1,18 @@
+{
+  "lockfileVersion": 1,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "love-bridge-phone",
+      "dependencies": {
+        "@fire17/p2p": "https://codeload.github.com/fire17/p2p/tar.gz/c2cbcfe0911cb4f7a7d34835a3c2b94d8393803a",
+        "qrcode-terminal": "0.12.0",
+      },
+    },
+  },
+  "packages": {
+    "@fire17/p2p": ["@fire17/p2p@https://codeload.github.com/fire17/p2p/tar.gz/c2cbcfe0911cb4f7a7d34835a3c2b94d8393803a", { "bin": { "p2p": "./bin/p2p.js", "p2p-tui": "./bin/p2p-tui.js", "p2p-chat": "./bin/p2p-chat.js" } }, "sha512-48ARswZxojPPup+XzwnTKGMB6/EuZCdKJlT5xFPD0d4KHcUVDluWfwbrYlzCaKZgo8wh3oOmyiE4oivC/ul2Lg=="],
+
+    "qrcode-terminal": ["qrcode-terminal@0.12.0", "", { "bin": { "qrcode-terminal": "./bin/qrcode-terminal.js" } }, "sha512-EXtzRZmC+YGmGlDFbXKxQiMZNwCLEO6BANKXG4iCtSIM0yqc/pappSx3RIKr4r0uh5JsBckOXeKrB3Iz7mdQpQ=="],
+  }
+}

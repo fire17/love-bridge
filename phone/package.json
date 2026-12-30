@@ -1,0 +1,9 @@
+{
+  "name": "love-bridge-phone",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fire17/p2p": "https://codeload.github.com/fire17/p2p/tar.gz/c2cbcfe0911cb4f7a7d34835a3c2b94d8393803a",
+    "qrcode-terminal": "0.12.0"
+  }
+}

@@ -1,3 +1,4 @@
+import { resources } from './vitals.mjs';
 import { love } from './love.mjs';
 import { randomUUID } from 'node:crypto';
 import { createServer } from 'node:net';
@@ -225,23 +226,37 @@ export async function serve({
       check(policy.authenticate(m.id, m.token), 'DENIED');
       client.id = m.id;
       store.log(client.id, 'hello', 'allowed');
-      return { v: 1, id: m.id, mode: policy.mode, scoped: true };
+      return { v: 1, id: m.id, mode: policy.mode, scoped: true, phonePin: true };
     }
     const { id } = client;
+    const gateway = id === 'p2p-phone' || id === 'web-pair';
     check(operations.includes(op), 'UNKNOWN_OPERATION');
-    if (id === 'web-pair') check(op === 'find' || op === 'send', 'DENIED');
+    if (gateway) check(op === 'find' || op === 'send', 'DENIED');
     const action = op === 'unsubscribe' || op === 'ack' ? 'subscribe' : op;
     check(policy.allow(id, action, op === 'send' ? m.to : null), 'DENIED');
     switch (op) {
       case 'find': {
+        const query = searchParams(m);
+        if (id === 'p2p-phone')
+          check(
+            valid(identity, m.q) &&
+              query.live === true &&
+              query.route === 'bus' &&
+              (!client.pin || client.pin.to === m.q),
+            'DENIED'
+          );
         const hits = directory.search(
-          searchParams(m),
-          policy.mode === 'local' ? undefined : (target) => policy.visible(id, target)
+          query,
+          id === 'p2p-phone'
+            ? (target) => target === m.q && policy.visible(id, target)
+            : policy.mode === 'local'
+              ? undefined
+              : (target) => policy.visible(id, target)
         );
-        // Bind the browser sender to the listener it saw when opening the invitation.
+        // Bind a one-message gateway to the listener it saw when opening the invitation.
         // A reconnect under the same ID invalidates this particular pairing.
         if (
-          id === 'web-pair' &&
+          gateway &&
           !client.pin &&
           hits.some((r) => r.id === m.q && r.route === 'bus' && r.status === 'listening')
         ) {
@@ -274,7 +289,7 @@ export async function serve({
         return { id, status: 'closed' };
       }
       case 'send':
-        if (id === 'web-pair') {
+        if (gateway) {
           check(
             m.live === true &&
               m.route === 'bus' &&
@@ -317,6 +332,7 @@ export async function serve({
           v: 1,
           mode: policy.mode,
           pid: process.pid,
+          resources: resources(dir),
           records: directory.size,
           listening: listeners.size,
           queued: store.count(),

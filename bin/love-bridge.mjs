@@ -22,11 +22,14 @@ const help = `Love Bridge  ·  local peer messages
     --route ROUTE                      Refuse if the route changed since discovery
     --map ID                           Require an exact map subscription
   love-bridge wayz MAP --to ID         Publish guide events. Add --watch or --dry-run
+  love-bridge phone --probe           Test phone → isolated inbox → PONG using fire17/p2p
+  love-bridge phone --to ID --peer KEY  Review one phone message locally
   love-bridge pair --to ID             Approve a one-time WebRTC message
   love-bridge receipt UUID                Check a delivery using the same --id
   love-bridge audit [--limit N]           Decisions and statuses, without bodies
   love-bridge policy                      Check local policy.json before starting
   love-bridge status | stop | serve       Inspect, stop or run in the foreground
+  love-bridge vitals [--interval 5] [--watch] [--json]   CPU, memory, queue and routes
   love-bridge bench                       Measure socket queries against synthetic data
 
   Use --json for programs. Set LOVE_BRIDGE_ID or --id to select a sender.
@@ -46,10 +49,12 @@ const options = Object.fromEntries(
     'limit',
     'offset',
     'timeout',
+    'interval',
   ].map((name) => [name, { type: 'string' }])
 );
 for (const name of ['plot', 'tag', 'map']) options[name] = { type: 'string', multiple: true };
-for (const name of ['once', 'json', 'help', 'no-native', 'live']) options[name] = { type: 'boolean' };
+for (const name of ['once', 'json', 'help', 'no-native', 'live', 'watch'])
+  options[name] = { type: 'boolean' };
 options.help.short = 'h';
 const out = (data) => console.log(JSON.stringify(data));
 const current = () =>
@@ -63,6 +68,8 @@ async function main() {
   process.umask(0o077);
   if (process.argv[2] === 'wayz')
     return (await import('../src/wayz.mjs')).runWayz(process.argv.slice(3));
+  if (process.argv[2] === 'phone')
+    return (await import('../phone/cli.mjs')).runPhone(process.argv.slice(3));
   if (process.argv[2] === 'pair')
     return (await import('../src/pair.mjs')).runPair(process.argv.slice(3));
   const {
@@ -112,7 +119,12 @@ async function main() {
     }
     const child = spawn(
       process.execPath,
-      [fileURLToPath(import.meta.url), 'serve', ...(v['no-native'] ? ['--no-native'] : [])],
+      [
+        '--max-semi-space-size=4',
+        fileURLToPath(import.meta.url),
+        'serve',
+        ...(v['no-native'] ? ['--no-native'] : []),
+      ],
       {
         cwd: '/',
         detached: true,
@@ -148,6 +160,7 @@ async function main() {
     [
       'start',
       'status',
+      'vitals',
       'stop',
       'audit',
       'find',
@@ -162,6 +175,10 @@ async function main() {
   const c = await connect({ id });
   try {
     if (cmd === 'start' || cmd === 'status') return out(await c.status());
+    if (cmd === 'vitals')
+      return await (
+        await import('../src/vitals.mjs')
+      ).vitals(c, { interval: Number(v.interval ?? 5), watch: v.watch, json: v.json });
     if (cmd === 'stop') return out(await c.stop());
     if (cmd === 'audit') return out(await c.audit(Number(v.limit ?? 20)));
     if (cmd === 'receipt') return out(await c.receipt(args[0]));
@@ -255,6 +272,12 @@ const hints = {
   DENIED: 'Check your identity, token and policy.',
   START_FAILED: 'Run love-bridge serve to see the startup error.',
   POLICY_PERMISSIONS: 'Use a private, owner-only policy.json file.',
+  BRIDGE_UPGRADE_REQUIRED:
+    'This daemon predates phone pinning. Restart once existing listeners are free.',
+  PHONE_NEEDS_LOCAL_TERMINAL_AND_PEER_KEY:
+    'Run in an interactive terminal with --to and --peer, or try phone --probe.',
+  BAD_PHONE_KEY: 'Copy the exact 26-character phone contact key. See love-bridge phone --help.',
+  NO_LIVE_LISTENER: 'Choose an authorized live bus subscriber.',
   UNKNOWN_COMMAND: 'Try love-bridge help.',
   INVALID_MESSAGE: 'Use a full target ID, 1–16384 bytes of text and a valid UUID key.',
 };

@@ -76,6 +76,13 @@ export interface AuditEntry {
 export interface Status {
   v: 1;
   pid: number;
+  resources?: {
+    uptimeSeconds: number;
+    cpuMicros: number;
+    rssBytes: number;
+    heapUsedBytes: number;
+    stateBytes: number;
+  };
   mode: 'local' | 'allowlist';
   records: number;
   listening: number;

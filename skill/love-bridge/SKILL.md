@@ -40,6 +40,12 @@ After the shell exits, an inbox may queue messages for up to 24 hours. A closed 
 
 Run this in the owning session using the exact map ID from its current drive. Verify a live matching subscriber with `love-bridge find --map "$MAP" --route bus --live --json`. Preview with `love-bridge wayz "$MAP" --to "$TARGET" --dry-run`. When authorized, omit `--dry-run` for one check. Add `--watch` only for the requested monitoring period. Keep the matching listener active. Only plan, work and verify actions produce events. Recheck the current guide before acting on a snapshot. They do not create a user turn, install a hook, authorize work or wake an idle model.
 
+## Test a phone or inspect resource use
+
+For a requested connectivity test, use `love-bridge phone --probe`. Only an isolated PING → PONG is accepted. Tell the owner to scan the QR, tap Connect and send PING while keeping the app foregrounded. Report which network and device were actually tested. For an authorized real message the owner runs `love-bridge phone --to "$TARGET" --peer "$PHONE_KEY"` from a local terminal, checks both identities and approves personally. Never enter the approval digits for them. The optional adapter and relay limits are documented in PHONE.md.
+
+For a process snapshot run `love-bridge vitals --interval 5 --json`. Use `love-bridge bench` for an isolated performance test. Do not treat simulated queries as a measurement of remote delivery.
+
 ## Pair a browser
 
 On explicit request, verify the intended live subscriber, then run `love-bridge pair --to "$TARGET"`. Open the private URL only on the receiving machine. Keep the URL secret. The owner can share the invitation displayed inside the page and must approve each browser event locally. Do not approve on their behalf, forward pairing secrets, or leave an unattended pairing open.

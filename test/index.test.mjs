@@ -239,3 +239,33 @@ test('Claude history discovery uses only UUID filenames and project slugs, never
   assert.equal(rows[0].route, 'discovery');
   assert.ok(!JSON.stringify(rows).includes('PRIVATE'));
 });
+
+test('broad ranking matches the narrow path through pagination, visibility and source updates', () => {
+  const dir = new Directory();
+  const many = Array.from({ length: 520 }, (_, i) =>
+    record('i:' + i, {
+      name: i === 71 ? 'topic' : 'topic ' + i,
+      topic: 'topic',
+      updatedAt: i,
+      route: i % 5 ? 'discovery' : 'bus',
+    })
+  );
+  const visible = (id) => id !== 'i:72';
+  dir.replace('bulk', many);
+  const slim = new Directory();
+  const select = many.filter((_, i) => i % 3 === 2);
+  slim.replace('one', select);
+  const chosen = new Set(select.map((x) => x.id));
+  const subset = (id) => visible(id) && chosen.has(id);
+  for (const offset of [0, 18, 80, 119]) {
+    const args = { q: 'topic', limit: 25, offset };
+    assert.deepEqual(dir.search(args, subset), slim.search(args, subset));
+  }
+  dir.replace('bulk', many);
+  const before = dir.get('i:71');
+  many[71].name = 'other';
+  many[71].tags.push('new-term');
+  assert.deepEqual(dir.get('i:71'), before);
+  dir.replace('bulk', many);
+  assert.equal(dir.search({ q: 'new-term' })[0].id, 'i:71');
+});

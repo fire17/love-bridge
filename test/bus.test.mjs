@@ -431,3 +431,18 @@ test('a browser approval cannot follow a replaced listener, replay, or survive a
     await s.close();
   }
 });
+
+test('vitals expose aggregate resource readings and no peer profiles to a status client', async (t) => {
+  const { run, client } = fixture(t);
+  const server = await run();
+  try {
+    const agent = await client('agent:private');
+    await agent.subscribe({ name: 'private name' });
+    const s = await agent.status();
+    const { cpuMicros, uptimeSeconds, heapUsedBytes, rssBytes, stateBytes } = s.resources;
+    assert(cpuMicros > 0 && uptimeSeconds > 0 && heapUsedBytes > 0 && rssBytes > 0 && stateBytes > 0);
+    assert(!JSON.stringify(s).includes('private'));
+  } finally {
+    await server.close();
+  }
+});

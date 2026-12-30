@@ -7,6 +7,7 @@ export { messageId };
 export async function connect({
   id,
   dir = home(),
+  webPairV02 = false,
   token = process.env.LOVE_BRIDGE_TOKEN || process.env.LOVE_BUS_TOKEN,
 } = {}) {
   const path = socketPath(dir);
@@ -70,7 +71,14 @@ export async function connect({
   }
   try {
     await once(socket, 'connect');
-    scoped = (await request('hello', { v: 1, id, token })).scoped === true;
+    const hello = await request('hello', { v: 1, id, token });
+    scoped = hello.scoped === true;
+    if (webPairV02)
+      check(
+        id === 'web-pair' && hello.mode === 'local' && scoped && hello.phonePin === undefined,
+        'REQUIRES_LOCAL_V02'
+      );
+    if (id === 'p2p-phone') check(hello.phonePin === true, 'BRIDGE_UPGRADE_REQUIRED');
   } catch (e) {
     socket.destroy();
     throw e;

@@ -72,10 +72,15 @@ export class Directory {
   replace(source, records) {
     const previous = this.#sources.get(source);
     const next = new Map();
-    for (const record of records) next.set(record.id, structuredClone(record));
+    // Metadata scans often return thousands of unchanged rows. Keep the private
+    // snapshots already indexed, never a caller-owned mutable object.
+    for (const record of records) {
+      const old = previous?.get(record.id);
+      next.set(record.id, old && isDeepStrictEqual(record, old) ? old : structuredClone(record));
+    }
     this.#sources.set(source, next);
     if (previous) for (const id of previous.keys()) if (!next.has(id)) this.#refresh(id);
-    for (const id of next.keys()) this.#refresh(id);
+    for (const [id, record] of next) if (previous?.get(id) !== record) this.#refresh(id);
   }
 
   upsert(source, record) {
@@ -143,8 +148,14 @@ export class Directory {
       const rows = visible ? this.#ordered.filter((row) => visible(row.id)) : this.#ordered;
       return rows.slice(offset, end).map((row) => structuredClone(row.record));
     }
+    // For a broad query, iterate in tie-break order and bucket by the bounded
+    // Love rank. This avoids sorting thousands of matches on each keystroke.
+    const broad = (candidates?.size ?? this.size) > Math.max(256, this.size / 4);
+    if (broad) this.#ordered ??= [...this.#entries.values()].sort(byRoute);
+    const buckets = broad ? Array.from({ length: 17 }, () => []) : null;
     const hits = [];
-    for (const row of candidates ?? this.#entries.values()) {
+    for (const row of broad ? this.#ordered : (candidates ?? this.#entries.values())) {
+      if (broad && candidates && !candidates.has(row)) continue;
       if (visible && !visible(row.id)) continue;
       if (live && (!row.live || row.record.status === 'offline')) continue;
       if (!filters.every((set) => set.has(row)) || !terms.every((term) => row.text.includes(term)))
@@ -156,8 +167,16 @@ export class Directory {
         row.name.startsWith(query),
         row.name.includes(query)
       );
-      hits.push({ score, row });
+      if (buckets) {
+        if (buckets[score].length < end) buckets[score].push(row);
+      } else hits.push({ score, row });
     }
+    if (buckets)
+      return buckets
+        .reverse()
+        .flat()
+        .slice(offset, end)
+        .map((row) => structuredClone(row.record));
     hits.sort((a, b) => b.score - a.score || byRoute(a.row, b.row));
     return hits.slice(offset, end).map((hit) => structuredClone(hit.row.record));
   }
