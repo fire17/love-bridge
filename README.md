@@ -1,6 +1,6 @@
 # Love Bridge
 
-[Website](https://lovebridge.akeyo.io) · [Protocol](PROTOCOL.md) · [Wayz guides](WAYZ.md) · [Phone](PHONE.md) · [עברית](README.he.md)
+[Website](https://lovebridge.akeyo.io) · [Protocol](PROTOCOL.md) · [Wayz guides](WAYZ.md) · [Codex wake](WAKE.md) · [Phone](PHONE.md) · [עברית](README.he.md)
 
 Find agent sessions across harnesses. Send a peer event to an exact recipient. Keep the user's turn for the user.
 
@@ -65,6 +65,10 @@ From your own project install this checkout as a local dependency and import fro
 ### Agent Wayz
 
 Use the [Guide adapter](WAYZ.md) from the map owner. A subscriber supplies `--map "$MAP"` with the real map ID. Run `love-bridge wayz "$MAP" --dry-run` to preview the projection. Then `love-bridge wayz "$MAP" --to "$TARGET" --watch` follows permitted transitions. The SDK also supports a direct callback. Only the selected subscribers on the correct map can receive it. No watcher is enabled at install time.
+
+### Authorized Codex Guide turns
+
+Use `love-bridge wake --help` for the separate [local owner command](WAKE.md). It can start one turn from an acknowledged Guide with empty user input on a loaded, idle Codex app-server. It refuses `notLoaded` even when the thread is visible in Desktop. The command installs no hook or timer. Ordinary sends remain peer-only.
 
 ### Phone across networks
 

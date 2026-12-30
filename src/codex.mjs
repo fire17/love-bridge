@@ -6,7 +6,7 @@ import { once } from 'node:events';
 import { readCodex } from './index.mjs';
 import { uuid, valid } from './protocol.mjs';
 
-// Only the existing app-server Unix socket. Never start, resume or steer a turn.
+// Existing app-server Unix socket only. The context adapter never starts turns.
 export class CodexRPC {
   pending = new Map();
   seq = 0;

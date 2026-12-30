@@ -2,6 +2,8 @@
 
 The adapter reads the current **Rainbow Guide** decision for one followed map. An active peer waiting on `next()` or `listen` receives a socket event. A disconnected inbox can receive the event when it reconnects. This cannot start a dormant model turn. The adapter installs no hook, makes no map edits and never invokes a user-message route.
 
+For a separate, explicitly authorized model turn see [Codex wake](WAKE.md). A controller must verify the exact receipt, claim the current action and check the resulting turn.
+
 ## Try it with one authorized reviewer
 
 Use the current followed map ID from `wayz follow`. Keep the map owner's session in charge of the sender. Replace the example ID in both shells. The receiver chooses its own approved identity.

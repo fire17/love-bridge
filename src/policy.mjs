@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, lstatSync } from 'node:fs';
 import { check, plain, identity, valid } from './protocol.mjs';
 
-const actions = ['find', 'subscribe', 'send', 'receipt', 'audit', 'status', 'stop'];
+const actions = ['find', 'subscribe', 'send', 'receipt', 'audit', 'status', 'stop', 'wake'];
 export function digest(value) {
   return createHash('sha256').update(value).digest('hex');
 }

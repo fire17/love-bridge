@@ -24,6 +24,8 @@ export type GuideEvent = Omit<ActiveGuide, 'continue' | 'map'> & {
   v: 1;
 };
 export function readGuide(map: string): Promise<Guide & { map: string }>;
+export function projectGuide(map: string, guide: Guide): GuideEvent | null;
+export function deliveryKey(from: string, to: string, event: GuideEvent): string;
 export function publishGuide(
   client: Pick<Client, 'id' | 'find' | 'send'>,
   options: { map: string; targets: string[]; guide: Guide }

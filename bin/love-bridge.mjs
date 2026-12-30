@@ -22,6 +22,7 @@ const help = `Love Bridge  ·  local peer messages
     --route ROUTE                      Refuse if the route changed since discovery
     --map ID                           Require an exact map subscription
   love-bridge wayz MAP --to ID         Publish guide events. Add --watch or --dry-run
+  love-bridge wake --help             Check an opted-in Codex Guide wake
   love-bridge phone --probe           Test phone → isolated inbox → PONG using fire17/p2p
   love-bridge phone --to ID --peer KEY  Review one phone message locally
   love-bridge pair --to ID             Approve a one-time WebRTC message
@@ -66,6 +67,8 @@ const current = () =>
 
 async function main() {
   process.umask(0o077);
+  if (process.argv[2] === 'wake')
+    return (await import('../src/wake.mjs')).runWake(process.argv.slice(3));
   if (process.argv[2] === 'wayz')
     return (await import('../src/wayz.mjs')).runWayz(process.argv.slice(3));
   if (process.argv[2] === 'phone')

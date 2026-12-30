@@ -46,6 +46,7 @@ export async function readGuide(map) {
   }
 }
 
+export { project as projectGuide };
 function project(map, guide) {
   check(isMap(map), 'INVALID_WAYZ_MAP');
   check(plain(guide), 'INVALID_GUIDE');
@@ -70,7 +71,7 @@ function project(map, guide) {
   return { type: 'wayz.guide', v: 1, map, action, turn, entry, stop, axis, count, fingerprint };
 }
 
-function deliveryKey(from, to, event) {
+export function deliveryKey(from, to, event) {
   // UUIDv8, stable per sender, target, map and structural guide state.
   const bytes = createHash('sha256')
     .update(JSON.stringify([event.type, event.v, from, to, event.map, event.fingerprint]))

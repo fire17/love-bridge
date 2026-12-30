@@ -93,6 +93,7 @@ export interface Status {
 }
 
 export interface Client {
+  readonly mode: 'local' | 'allowlist';
   readonly id: string;
   close(): void;
   find(query?: string, filters?: Filters): Promise<Session[]>;

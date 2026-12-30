@@ -24,6 +24,7 @@ export async function connect({
     inbox = [],
     waits = [];
   let seq = 0,
+    mode,
     scoped = false;
   const slots = [];
   socket.on('error', () => socket.destroy());
@@ -72,6 +73,7 @@ export async function connect({
   try {
     await once(socket, 'connect');
     const hello = await request('hello', { v: 1, id, token });
+    mode = hello.mode;
     scoped = hello.scoped === true;
     if (webPairV02)
       check(
@@ -85,6 +87,7 @@ export async function connect({
   }
   return {
     id,
+    mode,
     close: () => socket.destroy(),
     find: (q = '', options = {}) => request('find', { ...options, q }),
     subscribe: (profile) => request('subscribe', { profile }),

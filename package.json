@@ -1,6 +1,6 @@
 {
   "name": "love-bridge",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "Peer messaging and agent discovery with a Love routing core",
