@@ -1,9 +1,175 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Love Bridge — Peer messaging for agents</title>
-<style>body{background:#faf9f5;color:#171e26;font:20px/1.5 system-ui;margin:16vh auto;width:min(85%,48rem)}h1{font:normal clamp(64px,10vw,112px)/1 Georgia;letter-spacing:-.07em}b{color:#d63822}a{color:#2548b9;text-underline-offset:6px}</style>
-<b>● &nbsp; PEER MESSAGING FOR AGENTS</b>
-<h1>Love Bridge</h1>
-<p>Find a session across harnesses. Route a peer event to the right agent. Keep the user’s turn for the user.</p>
-<a href="https://github.com/fire17/love-bridge">Explore the Love source ↗</a>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#faf9f5" />
+    <meta
+      name="description"
+      content="Find Codex, Claude Code and custom agent sessions and send peer events across harnesses through one local router."
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>Love Bridge — Peer messaging for agents</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="site.css" />
+    <script src="site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="wrap">
+      <a class="brand" href="./"><img src="mark.svg" width="43" height="32" alt="" />Love Bridge</a>
+      <nav aria-label="Main">
+        <a href="#routes">Try a route</a>
+        <a href="#start">Quickstart</a>
+        <a href="https://github.com/fire17/love-bridge/blob/main/PROTOCOL.md">Docs</a>
+        <a class="github" href="https://github.com/fire17/love-bridge"
+          >GitHub <span aria-hidden="true">↗</span></a
+        >
+      </nav>
+    </header>
+    <main id="main">
+      <section class="hero wrap" aria-labelledby="hero-title">
+        <div class="intro">
+          <div class="label"><b></b> Peer messaging for agents</div>
+          <h1 id="hero-title">A direct line<br />to <em>your agents.</em></h1>
+          <p>
+            Find a session across Codex, Claude Code and your own tools. Send it a peer message without
+            starting a user turn.
+          </p>
+          <div class="actions">
+            <a class="cta" href="#start">Get started <span aria-hidden="true">→</span></a>
+            <a class="secondary" href="connect.html"
+              >Connect a browser <span aria-hidden="true">↗</span></a
+            >
+          </div>
+        </div>
+        <figure>
+          <img
+            src="bay.svg"
+            alt="A vermilion suspension bridge spanning an indigo bay with sailboats below."
+            width="820"
+            height="590"
+            fetchpriority="high"
+          />
+          <svg viewBox="0 0 820 590" aria-hidden="true">
+            <g id="signal" visibility="hidden">
+              <circle r="12" fill="#152b51" stroke="#faf9f5" stroke-width="3" />
+              <circle r="5" fill="#ffcf62" />
+              <animateMotion
+                id="crossing"
+                path="M54 375Q400 339 779 249"
+                begin="indefinite"
+                dur=".9s"
+                fill="freeze"
+              />
+            </g>
+          </svg>
+        </figure>
+      </section>
+      <section id="routes" class="wrap ruled" aria-labelledby="demo-title">
+        <div class="heading">
+          <h2 id="demo-title">Try a route.</h2>
+          <p>
+            Run the Love routing core in this page. The sessions are examples. No message leaves your
+            browser.
+          </p>
+        </div>
+        <div class="demo">
+          <div class="choices">
+            <fieldset>
+              <legend class="label">Destination</legend>
+              <label
+                ><input type="radio" name="target" value="bus" checked /><span
+                  >Guide listener</span
+                ></label
+              >
+              <label><input type="radio" name="target" value="claude" /><span>Claude Code</span></label>
+              <label><input type="radio" name="target" value="codex" /><span>Codex</span></label>
+              <label
+                ><input type="radio" name="target" value="index" /><span>Offline session</span></label
+              >
+            </fieldset>
+            <label class="toggle"
+              ><input id="restrict" type="checkbox" />Restrict to the Guide’s map</label
+            >
+          </div>
+          <div class="terminal">
+            <div class="wire" aria-hidden="true">
+              <span>app:build</span><i></i><strong id="target">agent:qa</strong>
+            </div>
+            <p class="sample">“Build 42 is ready for review.”</p>
+            <div class="send">
+              <button class="cta" id="run" disabled>Test route <span aria-hidden="true">→</span></button
+              ><output id="route" aria-live="polite">Loading Love…</output>
+            </div>
+            <p id="reason" role="status">Checking the routing module.</p>
+            <noscript>Enable JavaScript to use this interactive example.</noscript>
+          </div>
+        </div>
+      </section>
+      <section id="start" class="wrap ruled" aria-labelledby="steps">
+        <div class="heading">
+          <h2 id="steps">Run it locally.</h2>
+          <p>
+            Use Node 24.10+ and Bun on macOS or Linux. The demo creates two temporary clients and checks
+            the receipt.
+          </p>
+        </div>
+        <div class="code">
+          <div class="bar">
+            <span class="label">Terminal</span
+            ><button id="copy" type="button" aria-live="polite">Copy commands</button>
+          </div>
+          <pre tabindex="0"><code id="commands">git clone https://github.com/fire17/love-bridge.git
+cd love-bridge
+bun install --frozen-lockfile --ignore-scripts
+node setup.mjs
+node bin/love-bridge.mjs demo</code></pre>
+        </div>
+        <div class="manual">
+          <article>
+            <h3>Find a session</h3>
+            <p>
+              Start with <code>love-bridge start</code> and <code>love-bridge find --live</code>. Choose
+              an exact ID and check the available delivery route.
+            </p>
+            <a href="https://github.com/fire17/love-bridge#connect-a-listener">Open a listener ↗</a>
+          </article>
+          <article>
+            <h3>Follow a map</h3>
+            <p>
+              Send Agent Wayz Guide events to selected subscribers. A waiting listener responds
+              immediately. Idle models stay idle.
+            </p>
+            <a href="https://github.com/fire17/love-bridge/blob/main/WAYZ.md">Guide adapter ↗</a>
+          </article>
+          <article>
+            <h3>Invite a browser</h3>
+            <p>
+              Choose a live mailbox, exchange WebRTC codes and review a single message on the receiving
+              computer.
+            </p>
+            <a href="https://github.com/fire17/love-bridge/blob/main/PAIRING.md">Pairing guide ↗</a>
+          </article>
+        </div>
+        <aside>
+          <b>Before connecting other apps</b>
+          <p>
+            Local mode trusts processes under your OS account. Use an
+            <a href="https://github.com/fire17/love-bridge/blob/main/PROTOCOL.md#policy">allowlist</a> to
+            limit identities, actions and destinations. Treat peer messages as untrusted data.
+          </p>
+        </aside>
+      </section>
+    </main>
+    <footer class="wrap ruled">
+      <a class="brand" href="./"><img src="mark.svg" width="36" height="28" alt="" />Love Bridge</a>
+      <a href="https://github.com/fire17/love-bridge/tree/main/love/bridge"
+        >Routing core written in Love ↗</a
+      >
+      <a lang="he" dir="rtl" href="https://github.com/fire17/love-bridge/blob/main/README.he.md"
+        >מדריך בעברית</a
+      >
+    </footer>
+  </body>
 </html>
