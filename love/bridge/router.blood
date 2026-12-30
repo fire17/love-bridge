@@ -1,0 +1,136 @@
+namespace bridge
+
+// The host brings facts, never a proposed decision. Every adapter crosses the
+// same boundary, including the WebRTC door and the Wayz guide publisher.
+// Routes: 0 absent, 1 index only, 2 mailbox, 3 Claude, 4 Codex, 5 extension.
+// Outcomes 2..5 select an adapter. All other outcomes prohibit dispatch.
+@export("lb_dispatch")
+pub fn dispatch(route: u32, pinned: u32, permission: u32, membership: u32, online: u32, immediate: u32, size: u32, depth: u32) -> u32 {
+    if permission != 1 { return 10 }
+    if size == 0 || size > 16384 { return 11 }
+    if pinned != 0 && pinned != route { return 12 }
+    if route == 0 { return 13 }
+    if route == 1 || route > 5 { return 14 }
+    // Scoped events may only use the subscriber that opted into that map.
+    if membership > 1 || (membership == 1 && route != 2) { return 15 }
+    if immediate != 0 && (online != 1 || route != 2) { return 16 }
+    if route == 2 && depth >= 1000 { return 17 }
+    route
+}
+
+// Authorization also covers metadata. An exact target grant and a wildcard
+// grant are separate facts, matched by the host against the current identity.
+@export("lb_authorize")
+pub fn authorize(restricted: u32, known: u32, operation: u32, targeted: u32, exact: u32, wildcard: u32) -> u32 {
+    if restricted == 0 { return 1 }
+    if restricted != 1 || known != 1 || operation != 1 { return 0 }
+    if targeted == 0 || exact == 1 || wildcard == 1 { return 1 }
+    0
+}
+
+// A durable mailbox shadows the underlying harness until unsubscribed.
+// A private current entry may never leak the metadata of the shadowed source.
+@export("lb_priority")
+pub fn priority(route: u32) -> u32 {
+    if route == 2 { return 2 }
+    if route >= 3 && route <= 5 { return 1 }
+    0
+}
+
+@export("lb_rank")
+pub fn rank(route: u32, exact_id: u32, exact_name: u32, prefix: u32, contains: u32) -> u32 {
+    if exact_id == 1 { return 16 }
+    if exact_name == 1 { return 12 }
+    let base = priority(route) * 4
+    if prefix == 1 { return base + 2 }
+    if contains == 1 { return base + 1 }
+    base
+}
+
+// Recheck every queued item. Authorization and map membership can both change
+// after enqueue. A disconnected browser grant must not follow a later listener.
+@export("lb_resume")
+pub fn resume(expired: u32, authorized: u32, member: u32, same_connection: u32) -> u32 {
+    if expired != 0 { return 1 }
+    if authorized != 1 || member != 1 { return 2 }
+    if same_connection != 1 { return 3 }
+    0
+}
+
+// Transitions: 0 missing, 1 queued, 2 sending, 3 written, 4 held,
+// 5 acked, 6 appended, 7 delivered, 8 denied, 9 expired, 10 refused,
+// 11 dropped, 12 unavailable, 13 unknown, 14 cancelled.
+@export("lb_transition")
+pub fn transition(previous: u32, proposed: u32) -> u32 {
+    if previous == 1 {
+        if proposed == 5 || proposed == 8 || proposed == 9 || proposed == 14 { return proposed }
+    }
+    if previous == 2 {
+        if proposed == 3 || proposed == 4 || (proposed >= 6 && proposed <= 13) { return proposed }
+    }
+    if previous == 3 || previous == 4 || previous == 13 {
+        if proposed == 4 || (proposed >= 7 && proposed <= 11) { return proposed }
+    }
+    previous
+}
+
+// Guide actions are typed. The journal and the host retain all free text.
+@export("lb_guide")
+pub fn guide(action: u32, proceed: u32, scoped: u32) -> u32 {
+    if proceed == 1 && scoped == 1 && action >= 1 && action <= 3 { return action }
+    0
+}
+
+// A pair is useful only for one explicit approval, inside its lifetime, for
+// an unchanged message and the exact live subscriber selected by the operator.
+@export("lb_pair")
+pub fn pair(approved: u32, expired: u32, consumed: u32, live: u32, matches: u32) -> u32 {
+    if approved != 1 || expired != 0 || consumed != 0 || matches != 1 { return 0 }
+    dispatch(2, 2, 1, 0, live, 1, 1, 0)
+}
+
+test "map events cannot escape into native routes" {
+    for route in 0..6 {
+        let r = route.to_u32()
+        let decision = dispatch(r, 0, 1, 1, 1, 0, 12, 0)
+        if r == 2 { assert decision == 2 } else { assert decision >= 10 }
+        assert dispatch(r, 0, 0, 0, 1, 0, 1, 0) == 10
+        assert dispatch(r, 0, 1, 2, 1, 0, 1, 0) >= 10
+    }
+}
+
+test "inbox and permission boundaries" {
+    assert dispatch(2, 2, 1, 0, 0, 0, 16384, 999) == 2
+    assert dispatch(2, 2, 1, 0, 1, 0, 16385, 999) == 11
+    assert dispatch(2, 2, 1, 0, 1, 0, 10, 1000) == 17
+    assert dispatch(4, 2, 1, 0, 1, 0, 1, 0) == 12
+    assert authorize(1,1,1,1,0,0) == 0
+    assert authorize(1,1,1,1,0,1) == 1
+    assert authorize(1,1,0,1,1,1) == 0
+    assert resume(0,1,0,1) == 2
+    assert resume(0,1,1,0) == 3
+    assert rank(1,1,0,0,0) > rank(2,0,0,1,1)
+}
+
+test "no late receipt can downgrade a terminal state" {
+    assert transition(2,3) == 3
+    assert transition(3,4) == 4
+    assert transition(4,7) == 7
+    assert transition(7,4) == 7
+    assert transition(5,1) == 5
+    assert transition(2,13) == 13
+    assert transition(13,2) == 13
+    assert transition(1,5) == 5
+}
+
+test "browser approval and guide actions" {
+    assert guide(2,1,1) == 2
+    assert guide(2,0,1) == 0
+    assert guide(2,1,0) == 0
+    assert pair(1,0,0,1,1) == 2
+    assert pair(1,0,0,0,1) != 2
+    assert pair(0,0,0,1,1) != 2
+    assert pair(1,1,0,1,1) != 2
+    assert pair(1,0,1,1,1) != 2
+    assert pair(1,0,0,1,0) != 2
+}

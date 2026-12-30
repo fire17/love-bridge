@@ -1,0 +1,10 @@
+node_modules/
+.DS_Store
+
+__pycache__/
+*.pyc
+*.sqlite*
+*.sock
+*.log
+.env*
+policy.json
